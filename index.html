@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Letter for Ditha</title>
+    <!-- Load Tailwind CSS --><script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Tone.js for Sound Effects --><script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+    <!-- Fonts - Parisienne for romantic script --><link href="https://fonts.googleapis.com/css2?family=Parisienne&family=Inter:wght@400;600;800&family=Pacifico&family=Courgette&display=swap" rel="stylesheet">
+    <style>
+        /* Custom Tailwind Configuration - Updated for Lavender Theme */
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'lavender-primary': '#9370DB', /* Medium Purple/Lavender */
+                        'lavender-secondary': '#E6E6FA', /* Lavender Blush */
+                        'card-bg': '#FFFAFD', /* Near White with a hint of pink */
+                        'mint-accent': '#98FB98', /* Pale Mint Green for pledge */
+                        'bg-soft-purple': '#F8F0FF',
+                        'bg-soft-blue': '#F0FFFF',
+                        'seal-color': '#4B0082', /* Deep Indigo for wax seal contrast */
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        script: ['"Parisienne"', 'cursive'], 
+                        joy: ['Pacifico', 'cursive'],
+                        seal: ['Courgette', 'cursive'],
+                    },
+                },
+            }
+        }
+
+        body {
+            /* Soft Lavender/White Gradient */
+            background: linear-gradient(135deg, #F0FFFF 0%, #F8F0FF 100%); 
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated Background Glow (Lavender Hues) */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at top left, var(--tw-gradient-stops));
+            --tw-gradient-from: #D8BFD8; /* Thistle/Light Lilac */
+            --tw-gradient-to: rgba(216, 191, 216, 0);
+            animation: background-glow 25s ease-in-out infinite alternate;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        @keyframes background-glow {
+            0% { transform: translate(0, 0); opacity: 0.8; }
+            50% { transform: translate(-30%, 30%); opacity: 1; }
+            100% { transform: translate(50%, -50%); opacity: 0.9; }
+        }
+
+        /* ---------------------------------------------------- */
+        /* --- 3D PAGE TURN EFFECT STYLES --- */
+        
+        /* Main Stage provides the perspective for 3D viewing */
+        #flip-stage {
+            perspective: 1200px;
+            padding-right: 0.5rem; 
+            /* Height adjusted for mobile screens (iPhone 12 ~844px height) */
+            height: 85vh; 
+            max-height: 800px; /* Cap maximum height for desktop viewing */
+        }
+
+        /* The Non-Flipping Wrapper (acts as the book binding area) */
+        #apology-card {
+            box-shadow: 0 25px 50px -12px rgba(147, 112, 219, 0.5); /* Shadow on the whole container */
+            position: relative; 
+            height: 100%;
+            width: 100%;
+            transform-style: preserve-3d; /* Required for nested 3D elements */
+        }
+
+        /* Common style for all pages (cover and internal pages) */
+        .card-page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 1.5rem;
+            border: 3px solid #E6E6FA; 
+            background-color: #FFFAFD; /* card-bg */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            /* Adjusted padding for better mobile fit */
+            padding: 2.5rem; 
+            transform-origin: left center; /* All pages flip from the left binding */
+            transition: transform 1.2s ease-in-out, opacity 0.5s 1.2s; 
+            backface-visibility: hidden;
+            z-index: 10;
+        }
+        
+        /* The final fixed base page (Page 3) */
+        #page-three {
+            z-index: 5; /* Lowest z-index, as it's the base */
+            transform: none !important; /* Fixed in place */
+        }
+        
+        /* Front Cover (Page 0) */
+        #page-cover {
+            z-index: 30;
+            transform: rotateY(0deg);
+        }
+
+        /* Page 1 */
+        #page-one {
+            z-index: 20;
+            transform: rotateY(0deg);
+        }
+
+        /* Page 2 */
+        #page-two {
+            z-index: 15;
+            transform: rotateY(0deg);
+        }
+        
+        /* JS Classes to trigger the flips */
+        #page-cover.opened {
+            transform: rotateY(-175deg);
+            opacity: 0.05;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.3);
+        }
+        
+        #page-one.opened {
+            transform: rotateY(-175deg);
+            opacity: 0.05;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.3);
+        }
+
+        #page-two.opened {
+            transform: rotateY(-175deg);
+            opacity: 0.05;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Corner Flourishes */
+        .corner-flourish {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            font-size: 3rem;
+            color: rgba(147, 112, 219, 0.4); 
+            pointer-events: none;
+            opacity: 0.8;
+            z-index: -1;
+            transform: scale(0.8) rotate(var(--rotation));
+        }
+        .corner-flourish.top-left { top: -10px; left: -10px; --rotation: -10deg; }
+        .corner-flourish.top-right { top: -10px; right: -10px; --rotation: 10deg; }
+        .corner-flourish.bottom-left { bottom: -10px; left: -10px; --rotation: 190deg; }
+        .corner-flourish.bottom-right { bottom: -10px; right: -10px; --rotation: 170deg; }
+
+
+        /* Floating Orb/Bubble decoration - Subtle Lavender */
+        .floating-orb {
+            position: fixed;
+            background: rgba(147, 112, 219, 0.3); 
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float var(--duration) infinite ease-in-out;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            z-index: -1;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) translateX(0) scale(1); opacity: 0.8; }
+            50% { transform: translateY(var(--y-max)) translateX(var(--x-max)) scale(var(--scale-max)); opacity: 0.6; }
+            100% { transform: translateY(0) translateX(0) scale(1); opacity: 0.8; }
+        }
+
+        /* Cursor Trail Sparkle - Lavender/White */
+        .cursor-sparkle {
+            position: fixed;
+            background: radial-gradient(circle, #fff 10%, #9370DB 50%, transparent 80%);
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+            animation: fade-out 0.6s forwards;
+            z-index: 9999;
+            transform: translate(-50%, -50%) scale(0.5);
+        }
+        
+        @keyframes fade-out {
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(0); }
+        }
+
+        /* Particle styles for hearts/stars */
+        .particle {
+            position: absolute;
+            color: var(--color);
+            font-size: var(--size);
+            opacity: 0;
+            animation: float-up var(--duration) ease-out forwards;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+        }
+        
+        @keyframes float-up {
+            0% { opacity: 0; transform: translateY(0) scale(1) rotate(0deg); }
+            20% { opacity: 0.9; }
+            100% { opacity: 0; transform: translateY(-800px) scale(0.5) rotate(720deg); }
+        }
+
+        /* Wax Seal Style (Deep Indigo/Plum) */
+        .wax-seal {
+            background: linear-gradient(145deg, #4B0082 0%, #6A5ACD 100%); 
+            border: 4px solid #C0C0C0; 
+            color: #FFFFF0;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            animation: seal-pulse 1.5s infinite; 
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        .broken-seal {
+            opacity: 0;
+            transform: scale(1.5) rotate(10deg);
+        }
+        
+        /* Ensure inner message content alignment */
+        .message-content-wrapper {
+            /* Adjusted to use percentage height relative to the card page, ensuring space for headers/footers */
+            height: 70%;
+            overflow-y: auto;
+            width: 100%;
+        }
+
+        /* Message reveal logic */
+        .message-line {
+             opacity: 0;
+             transition: opacity 1.0s ease-in-out; 
+             margin-bottom: 1.5rem; 
+        }
+        .message-line.visible {
+             opacity: 1;
+        }
+
+    </style>
+    <!-- Dedicated style block for dynamic, runtime CSS rules (Fixes SecurityError) --><style id="dynamic-rules"></style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- Particle Container --><div id="heart-container" class="fixed inset-0 overflow-hidden z-0"></div>
+    <!-- Floating Orbs Container --><div id="orb-container" class="fixed inset-0 pointer-events-none z-0"></div>
+
+    <!-- Main Stage for the 3D flip effect. Height adjusted to 85vh for mobile fit. --><div id="flip-stage" class="w-full max-w-xl relative z-10">
+
+        <!-- The Non-Flipping Card Container --><div id="apology-card" class="w-full h-full relative">
+        
+            <!-- PAGE 3 (Static Base) - FINAL PAGE --><div id="page-three" class="card-page text-center transition duration-500 justify-start pt-12 pb-12">
+                <p class="text-2xl md:text-3xl font-script text-lavender-primary mb-6">My Dearest <span id="her-name-display-3">Ditha</span>,</p>
+
+                <div class="message-content-wrapper text-center">
+                    <div id="apology-text-container-3" class="text-gray-800 font-script text-lg md:text-2xl leading-relaxed">
+                        <!-- Content for P3, P4, and Wax Seal Lock will be injected here --></div>
+                </div>
+
+                <p class="text-right text-gray-500 font-script text-xl mt-6 w-full px-8">With all my hope,</p>
+                <p class="text-right text-lavender-primary font-extrabold text-xl font-sans mt-1 w-full px-8"><span id="your-name-display-3">Yours</span></p>
+
+                <!-- Gift Section (Initially Hidden) --><div id="gift-section" class="mt-8 opacity-0 transition-opacity duration-1000">
+                    <h2 class="text-2xl font-joy text-mint-accent mb-4"></h2>
+                    <button id="gift-button" onclick="revealJoy()" class="bg-mint-accent text-purple-800 font-bold py-4 px-10 rounded-full shadow-2xl shadow-mint-accent/70 transform transition hover:scale-105 pulse-gift">
+                        <span class="text-3xl">&#x1F381;</span> Confirm Pledge <span class="text-3xl">&#x1F381;</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- PAGE 2 (FLIP 3) - Core Message + Confetti Lock --><div id="page-two" class="card-page text-center justify-start pt-12 pb-12">
+                 <p class="text-2xl md:text-3xl font-script text-lavender-primary mb-6">2/3 My Core Regret</p>
+                 <div class="message-content-wrapper text-center">
+                    <div id="apology-text-container-2" class="text-gray-800 font-script text-lg md:text-2xl leading-relaxed">
+                        <p class="text-lg text-gray-500 font-script italic mt-4">Unlocking core message...</p>
+                    </div>
+                 </div>
+            </div>
+
+            <!-- PAGE 1 (FLIP 2) - Initial Apology + Heart Hunt Lock --><div id="page-one" class="card-page text-center justify-start pt-12 pb-12">
+                 <p class="text-2xl md:text-3xl font-script text-lavender-primary mb-6">1/3 The Initial Shock</p>
+                 <div class="message-content-wrapper text-center">
+                    <div id="apology-text-container-1" class="text-gray-800 font-script text-lg md:text-2xl leading-relaxed">
+                         <p class="text-lg text-gray-500 font-script italic mt-4">Unlocking apology...</p>
+                    </div>
+                 </div>
+            </div>
+        
+            <!-- FRONT COVER (FLIP 1) - INITIAL VIEW --><div id="page-cover" class="card-page text-center transition duration-500">
+                <!-- Corner Flourishes --><span class="corner-flourish top-left">&#x2764;</span>
+                <span class="corner-flourish top-right">&#x2764;</span>
+                <span class="corner-flourish bottom-left">&#x2764;</span>
+                <span class="corner-flourish bottom-right">&#x2764;</span>
+
+                <!-- Envelope Icon (Primary Lavender Color) --><svg class="w-20 h-20 text-lavender-primary mx-auto mb-4" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6zm-2 0l-8 5-8-5h16zm0 12H4V8l8 5 8-5v10z"/>
+                </svg>
+                <h1 class="text-3xl md:text-4xl font-joy text-lavender-primary mb-2">An Apology Letter For Ditha</h1>
+                <p class="text-gray-600 mb-6 font-script text-xl">Tap di bawah untuk membuka hati gue yang tulus.</p>
+                <!-- Button uses primary lavender color --><button id="open-button" onclick="openApology()" class="bg-lavender-primary hover:bg-lavender-secondary transition duration-300 text-purple hover:text-lavender-primary font-bold py-3 px-8 rounded-full shadow-xl shadow-lavender-primary/50 transform hover:scale-105">
+                    Unseal My Apology
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- CUSTOMIZABLE VARIABLES ---
+        const herName = "Love"; 
+        const yourName = "Yours"; 
+
+        const fullMessageParts = {
+            part1_initial: "Gue tau kesalahpahaman gue bikin lu terluka, dan karena itu… gue bener bener minta maaf sedalem dalemnya.",
+            
+            part2_core: 
+                `Nggak ada alasan buat apa yang gue lakuin tadi, dan gue ngerti kalau lu butuh waktu buat maafin gue.
+                Lu itu cahaya di hidup gue, tempat gue balik, dan orang paling berarti yang gue kenal. Liat lu kehilangan senyum even cuma sebentar itu rasanya worst feeling buat gue.`,
+            
+            part3_commitment: 
+                `Gue janji bakal komunikasi lebih baik, dengerin lu bener bener, dan selalu ngejaga perasaan lu di depan. Itu komitmen gue… buat jadi orang yang bener bener layak ada di samping lu.`,
+            
+            part4_final: 
+                `Gue cuma mau lu tau… rasa gue ke lu itu beneran, yang paling tulus yang gue punya. Gue berharap lu bisa ngerti, biar gue bisa nunjukin seberapa besar worth lu buat gue. Karena jujur… semuanya selalu kerasa lebih baik kalau ada lu.`,
+        };
+        
+        // --- GAME CONFIGURATION ---
+        const heartHuntRequired = 4;
+        let heartHuntClicks = 0;
+        
+        const confettiRequired = 6;
+        let confettiCollected = 0;
+
+        const sealRequired = 3;
+        let sealBreaks = 0;
+        
+        // --- AUDIO CONFIGURATION ---
+        let audioContextStarted = false;
+        let chimeSynth, clickSynth, sealSynth, confettiSynth;
+
+        async function setupAudio() {
+            if (Tone.context.state !== 'running') {
+                await Tone.start();
+                audioContextStarted = true;
+            }
+
+            chimeSynth = new Tone.PolySynth(Tone.Synth, {
+                oscillator: { type: "triangle" },
+                envelope: { attack: 0.1, decay: 1.2, sustain: 0, release: 0.8 }
+            }).toDestination();
+            chimeSynth.volume.value = -12;
+
+            clickSynth = new Tone.Synth({
+                oscillator: { type: "sine" },
+                envelope: { attack: 0.001, decay: 0.05, sustain: 0, release: 0.1 }
+            }).toDestination();
+            clickSynth.volume.value = -10;
+            
+            sealSynth = new Tone.MembraneSynth({
+                pitchDecay: 0.02,
+                octaves: 6,
+                envelope: { attack: 0.001, decay: 0.4, sustain: 0.01, release: 0.05 }
+            }).toDestination();
+            sealSynth.volume.value = -15;
+
+            confettiSynth = new Tone.MetalSynth({
+                frequency: 200, 
+                envelope: { attack: 0.001, decay: 0.1, release: 0.1 },
+                harmonicity: 3.1,
+                modulationIndex: 10,
+                resonance: 4000,
+                octaves: 1.5
+            }).toDestination();
+            confettiSynth.volume.value = -18;
+        }
+
+        function playJoyfulSound() {
+            if (audioContextStarted && chimeSynth) {
+                chimeSynth.triggerAttackRelease(["A4", "C5", "E5"], 1.5);
+            }
+        }
+
+        function playClickSound() {
+            if (audioContextStarted && clickSynth) {
+                clickSynth.triggerAttackRelease("C6", "16n");
+            }
+        }
+        
+        function playSealSound() {
+            if (audioContextStarted && sealSynth) {
+                sealSynth.triggerAttackRelease("C3");
+            }
+        }
+
+        function playConfettiSound() {
+            if (audioContextStarted && confettiSynth) {
+                confettiSynth.triggerAttackRelease("32n");
+            }
+        }
+        
+        // --- PARTICLE LOGIC ---
+        function createParticle(x, y, type = 'heart') {
+            const container = document.getElementById('heart-container');
+            const particle = document.createElement('div');
+            
+            if (type === 'heart' || type === 'star') {
+                particle.classList.add('particle');
+                particle.innerHTML = type === 'heart' ? '&#x2764;' : '&#x1F496;'; 
+            } else { 
+                 particle.classList.add('confetti-particle');
+                 particle.style.setProperty('--end-x', `${(Math.random() - 0.5) * 600}px`);
+                 particle.style.setProperty('--end-y', `${Math.random() * 500}px`);
+                 
+                 const colors = ['#9370DB', '#FFD1DC', '#98FB98', '#FFD700']; 
+                 particle.style.setProperty('--color', colors[Math.floor(Math.random() * colors.length)]);
+            }
+
+            const size = type === 'confetti' ? Math.random() * 8 + 4 : Math.random() * 1.2 + 0.6;
+            const duration = Math.random() * 2 + 3;
+
+            particle.style.setProperty('--size', `${size}${type === 'confetti' ? 'px' : 'rem'}`);
+            particle.style.setProperty('--duration', `${duration}s`);
+            
+            if (type !== 'confetti') {
+                const colors = ['#9370DB', '#FFD1DC', '#FFFFFF'];
+                particle.style.setProperty('--color', colors[Math.floor(Math.random() * colors.length)]);
+            }
+
+            particle.style.left = `${x}px`;
+            particle.style.top = `${y}px`;
+
+            container.appendChild(particle);
+
+            setTimeout(() => {
+                particle.remove();
+            }, duration * 1000);
+        }
+
+        // --- STAGE LOGIC ---
+
+        // Called immediately after the cover flip (FLIP 1)
+        function setupPageOne() {
+             const apologyTextContainer = document.getElementById('apology-text-container-1');
+             apologyTextContainer.innerHTML = ''; 
+
+             // 1. Add the first paragraph
+             const p1 = document.createElement('p');
+             p1.classList.add('message-line', 'visible', 'text-gray-800', 'font-script', 'text-xl', 'md:text-2xl', 'leading-relaxed', 'mb-6');
+             p1.textContent = fullMessageParts.part1_initial;
+             apologyTextContainer.appendChild(p1);
+
+             // 2. Add the Heart Hunt lock (Lock for FLIP 2)
+             const heartLockDiv = document.createElement('div');
+             heartLockDiv.id = 'heart-hunt-lock';
+             heartLockDiv.classList.add('text-center', 'mt-8', 'pt-4', 'border-t', 'border-lavender-secondary', 'space-y-4');
+             
+             heartLockDiv.innerHTML = `
+                 <p class="text-lg text-gray-500 font-script italic">Tap icon dibawah ini yaa untuk page ke-2:</p>
+                 <button id="heart-button" onclick="handleHeartHunt()" 
+                     class="text-6xl text-lavender-primary hover:text-lavender-secondary transition-all duration-300 transform">
+                     &#x2764;
+                 </button>
+             `;
+             apologyTextContainer.appendChild(heartLockDiv);
+        }
+
+        // STAGE 1 HANDLER: Heart Hunt (4 clicks) -> Triggers FLIP 2
+        function handleHeartHunt() {
+            const button = document.getElementById('heart-button');
+            const closedPage = document.getElementById('page-one');
+            if (!button || heartHuntClicks >= heartHuntRequired) return;
+
+            playClickSound();
+            const rect = button.getBoundingClientRect();
+            const startX = rect.left + rect.width / 2;
+            const startY = rect.top + rect.height / 2;
+            createParticle(startX + (Math.random() - 0.5) * 40, startY + (Math.random() - 0.5) * 40, 'heart');
+            
+            heartHuntClicks++;
+
+            if (heartHuntClicks < heartHuntRequired) {
+                const remaining = heartHuntRequired - heartHuntClicks;
+                button.textContent = `❤️ (${remaining} x)`; 
+                button.classList.add('scale-110');
+                setTimeout(() => button.classList.remove('scale-110'), 100);
+            } else {
+                button.disabled = true;
+                
+                // Flip Page 1 to reveal Page 2
+                closedPage.classList.add('opened');
+                
+                // Set up Page 2 content after flip animation completes
+                setTimeout(setupPageTwo, 1500);
+            }
+        }
+        
+        // Called after page 1 flip (FLIP 2)
+        function setupPageTwo() {
+            const apologyTextContainer = document.getElementById('apology-text-container-2');
+            apologyTextContainer.innerHTML = ''; 
+
+            // --- Insert Part 2 Core Message ---
+            const coreMessage = fullMessageParts.part2_core.split('\n').map(p => p.trim()).filter(p => p.length > 0);
+            
+            let revealDelay = 0;
+            coreMessage.forEach(text => {
+                const p = document.createElement('p');
+                p.classList.add('message-line', 'text-gray-800', 'font-script', 'text-xl', 'md:text-2xl', 'leading-relaxed');
+                p.textContent = text;
+                apologyTextContainer.appendChild(p);
+                setTimeout(() => p.classList.add('visible'), revealDelay);
+                revealDelay += 1500;
+            });
+            
+            // --- Start Confetti Path (Lock for FLIP 3)---
+            setTimeout(startConfettiPath, revealDelay + 500);
+        }
+
+        // STAGE 2 HANDLER: Confetti Path (Gather 6 hearts) -> Triggers FLIP 3
+        let confettiInterval;
+        function startConfettiPath() {
+            const container = document.getElementById('apology-text-container-2');
+            
+            // Add Confetti Path Lock
+            const confettiLockDiv = document.createElement('div');
+            confettiLockDiv.id = 'confetti-lock';
+            confettiLockDiv.classList.add('text-center', 'mt-8', 'pt-4', 'border-t', 'border-lavender-secondary', 'space-y-2');
+
+            confettiLockDiv.innerHTML = `
+                <p id="confetti-status" class="text-lg font-seal text-lavender-primary">
+                    Gather my scattered feelings: 0 / ${confettiRequired}
+                </p>
+                <div id="confetti-area" class="h-32 w-full relative overflow-hidden my-4 border-4 border-dashed border-lavender-primary rounded-lg">
+                    <p class="absolute inset-0 flex items-center justify-center text-gray-400 text-sm font-sans">Tap the floating hearts buat buka halaman selanjutnya!</p>
+                </div>
+            `;
+            container.appendChild(confettiLockDiv);
+
+            
+            const confettiArea = document.getElementById('confetti-area');
+            const areaRect = confettiArea.getBoundingClientRect();
+
+            // Dynamic float animation definition
+            const styleSheet = document.getElementById('dynamic-rules').sheet;
+            let ruleIndex = -1;
+            for (let i = 0; i < styleSheet.cssRules.length; i++) {
+                if (styleSheet.cssRules[i].name === 'confetti-float-apology') {
+                    ruleIndex = i;
+                    break;
+                }
+            }
+            if (ruleIndex !== -1) styleSheet.deleteRule(ruleIndex);
+
+            // Re-inserting the rule with current dimensions for responsiveness
+            styleSheet.insertRule(`
+                @keyframes confetti-float-apology {
+                    0% { transform: translateY(0); opacity: 0.5; }
+                    100% { transform: translateY(-${areaRect.height + 40}px) translateX(${Math.random() * 20 - 10}px); opacity: 0; }
+                }
+            `, styleSheet.cssRules.length);
+
+
+            confettiInterval = setInterval(() => {
+                if (confettiCollected >= confettiRequired) {
+                    clearInterval(confettiInterval);
+                    return;
+                }
+                
+                // Spawn floating hearts
+                const sparkle = document.createElement('div');
+                sparkle.innerHTML = '💖'; 
+                sparkle.classList.add('confetti-heart');
+                sparkle.style.left = `${Math.random() * (areaRect.width - 30)}px`;
+                sparkle.style.bottom = `-20px`; // Start off-screen at the bottom
+                
+                const duration = Math.random() * 5 + 7;
+                sparkle.style.animation = `confetti-float-apology ${duration}s linear forwards`;
+
+                // Add event listener to collect
+                sparkle.onclick = (e) => collectConfetti(sparkle, e);
+                
+                confettiArea.appendChild(sparkle);
+                
+                setTimeout(() => sparkle.remove(), duration * 1000); 
+            }, 800); // Spawn a heart every 0.8 seconds
+        }
+
+        function collectConfetti(sparkleElement, event) {
+            if (confettiCollected >= confettiRequired) return;
+
+            playConfettiSound();
+            confettiCollected++;
+            sparkleElement.onclick = null; 
+            sparkleElement.style.opacity = 0;
+            
+            for(let i = 0; i < 8; i++) {
+                 createParticle(event.clientX, event.clientY, 'confetti');
+            }
+
+            document.getElementById('confetti-status').textContent = `Gather my scattered feelings: ${confettiCollected} / ${confettiRequired}`;
+
+            if (confettiCollected === confettiRequired) {
+                const closedPage = document.getElementById('page-two');
+                clearInterval(confettiInterval);
+                document.getElementById('confetti-status').textContent = "Feelings gathered! Kita ke halaman selanjutnya...";
+                
+                // Flip Page 2 to reveal Page 3 (final base)
+                setTimeout(() => {
+                    closedPage.classList.add('opened');
+                    setupPageThree();
+                }, 1000);
+            }
+        }
+        
+        // Called after page 2 flip (FLIP 3)
+        function setupPageThree() {
+            const apologyTextContainer = document.getElementById('apology-text-container-3');
+            apologyTextContainer.innerHTML = ''; // Clear temporary status message
+
+            // --- 1. Insert Part 3 Commitment Message (Staggered Reveal) ---
+            const commitmentLines = fullMessageParts.part3_commitment.split('\n').map(p => p.trim()).filter(p => p.length > 0);
+            
+            let revealDelay = 0;
+            commitmentLines.forEach(text => {
+                const p = document.createElement('p'); 
+                p.classList.add('message-line', 'text-gray-800', 'font-script', 'text-xl', 'md:text-2xl', 'leading-relaxed', 'mb-6');
+                p.textContent = text;
+                apologyTextContainer.appendChild(p);
+                setTimeout(() => p.classList.add('visible'), revealDelay);
+                revealDelay += 1000;
+            });
+            
+            // 2. Add the Wax Seal lock AFTER commitment is fully revealed
+            setTimeout(() => {
+                const sealLockDiv = document.createElement('div');
+                sealLockDiv.id = 'wax-seal-lock';
+                sealLockDiv.classList.add('text-center', 'mt-4', 'pt-4', 'border-t', 'border-lavender-secondary', 'space-y-4');
+                
+                sealLockDiv.innerHTML = `
+                    <p class="text-lg text-gray-500 font-script italic">Janji ini disegel. Buka segel untuk baca baris terakhir!</p>
+                    <button id="seal-button" onclick="handleWaxSealBreak()" 
+                        class="wax-seal w-32 h-32 rounded-full font-seal text-5xl flex items-center justify-center p-2 text-center transition duration-500">
+                        <span id="seal-text">${sealRequired}</span>
+                    </button>
+                `;
+                apologyTextContainer.appendChild(sealLockDiv);
+
+                // 3. Add the final message section (initially hidden)
+                const finalP = document.createElement('p');
+                finalP.id = 'final-message-line';
+                finalP.classList.add('message-line', 'text-gray-800', 'font-script', 'text-xl', 'md:text-2xl', 'leading-relaxed', 'mt-6', 'hidden'); 
+                finalP.textContent = fullMessageParts.part4_final.trim();
+                apologyTextContainer.appendChild(finalP);
+            }, revealDelay);
+        }
+
+        // STAGE 3 HANDLER: Wax Seal Break (3 clicks) -> Triggers Final Reveal
+        function handleWaxSealBreak() {
+            const button = document.getElementById('seal-button');
+            const sealText = document.getElementById('seal-text');
+            const finalP = document.getElementById('final-message-line');
+
+            if (!button || sealBreaks >= sealRequired) return;
+
+            playSealSound();
+            sealBreaks++;
+
+            const remaining = sealRequired - sealBreaks;
+            
+            button.classList.add('scale-110');
+            setTimeout(() => button.classList.remove('scale-110'), 100);
+
+            if (remaining > 0) {
+                sealText.textContent = remaining;
+                button.classList.add('ring-4', 'ring-lavender-primary/50');
+                setTimeout(() => button.classList.remove('ring-4', 'ring-lavender-primary/50'), 500);
+            } else {
+                sealText.textContent = '❤️';
+                button.classList.add('broken-seal');
+                
+                // Reveal final message and gift button
+                setTimeout(() => {
+                    document.getElementById('wax-seal-lock').remove();
+                    
+                    if (finalP) {
+                        finalP.classList.remove('hidden'); // Make it take up space
+                        setTimeout(() => finalP.classList.add('visible'), 50); // Start the fade-in transition
+                    }
+                    
+                    // Reveal the Gift Section
+                    setTimeout(() => {
+                        document.getElementById('gift-section').classList.remove('opacity-0');
+                    }, 1000); 
+                }, 500);
+            }
+        }
+
+
+        // --- MAIN INTERACTION FLOW ---
+
+        function openApology() {
+            const closedState = document.getElementById('page-cover');
+            const openButton = document.getElementById('open-button');
+
+            setupAudio();
+            openButton.disabled = true;
+            
+            // 1. Flip Page Cover to reveal Page 1
+            closedState.classList.add('opened');
+
+            // 2. Initial Heart Cascade
+            const rect = closedState.getBoundingClientRect();
+            const startX = rect.left + rect.width / 2;
+            const startY = rect.top + rect.height / 2;
+
+            for (let i = 0; i < 60; i++) {
+                setTimeout(() => {
+                    const particleX = startX + (Math.random() - 0.5) * 80;
+                    const particleY = startY + (Math.random() - 0.5) * 80;
+                    createParticle(particleX, particleY, 'heart'); 
+                }, i * 30);
+            }
+
+            // 3. Set up interactive message on Page 1 after rotation completes
+            setTimeout(setupPageOne, 1800);
+        }
+
+        function revealJoy() {
+            const giftButton = document.getElementById('gift-button');
+            giftButton.disabled = true;
+            giftButton.classList.remove('pulse-gift');
+            
+            // Ensure text is dark lavender for readability on light background
+            giftButton.classList.add('bg-lavender-primary', 'text-purple-800'); 
+            giftButton.classList.remove('bg-mint-accent', 'text-gray-800'); 
+            
+            giftButton.textContent = "감사합니다 ❤️";
+            
+            playJoyfulSound();
+
+            const rect = giftButton.getBoundingClientRect();
+            const startX = rect.left + rect.width / 2;
+            const startY = rect.top + rect.height / 2;
+
+            for (let i = 0; i < 300; i++) {
+                setTimeout(() => {
+                    const particleX = startX + (Math.random() - 0.5) * 400;
+                    const particleY = startY + (Math.random() - 0.5) * 400;
+                    createParticle(particleX, particleY, Math.random() > 0.6 ? 'heart' : 'confetti'); 
+                }, i * 3);
+            }
+        }
+
+
+        // Initial setup
+        document.addEventListener('DOMContentLoaded', () => {
+             // 1. Replace static placeholders (using the final page for signature)
+             document.getElementById('her-name-display-3').textContent = Ditha;
+             document.getElementById('your-name-display-3').textContent = Arifin;
+
+             // 2. Expose functions to the global scope
+             window.openApology = openApology;
+             window.revealJoy = revealJoy;
+             window.handleHeartHunt = handleHeartHunt;
+             window.handleWaxSealBreak = handleWaxSealBreak;
+             window.collectConfetti = collectConfetti;
+             
+             // 3. Start ambient decorations
+             createFloatingOrbs(15);
+             createCursorTrail();
+        });
+        
+        // --- DECORATION LOGIC (Floating Orbs & Cursor Trail) ---
+
+        function createFloatingOrbs(count) {
+            const orbContainer = document.getElementById('orb-container');
+            const bodyWidth = window.innerWidth;
+            const bodyHeight = window.innerHeight;
+
+            for (let i = 0; i < count; i++) {
+                const orb = document.createElement('div');
+                orb.classList.add('floating-orb');
+
+                const size = Math.random() * 40 + 20;
+                const x = Math.random() * bodyWidth;
+                const y = Math.random() * bodyHeight;
+                const duration = Math.random() * 10 + 15;
+                const yMax = Math.random() * 100 + 50;
+                const xMax = Math.random() * 40 + 20;
+                const scaleMax = Math.random() * 0.2 + 1;
+
+                orb.style.width = `${size}px`;
+                orb.style.height = `${size}px`;
+                orb.style.left = `${x}px`;
+                orb.style.top = `${y}px`;
+                orb.style.animationDelay = `-${Math.random() * duration}s`;
+                
+                orb.style.setProperty('--duration', `${duration}s`);
+                orb.style.setProperty('--y-max', `-${yMax}px`);
+                orb.style.setProperty('--x-max', `${xMax}px`);
+                orb.style.setProperty('--scale-max', scaleMax);
+
+
+                orbContainer.appendChild(orb);
+            }
+        }
+        
+        function createCursorTrail() {
+            document.addEventListener('mousemove', (e) => {
+                const sparkle = document.createElement('div');
+                sparkle.classList.add('cursor-sparkle');
+                sparkle.style.left = `${e.clientX}px`;
+                sparkle.style.top = `${e.clientY}px`;
+                
+                const size = Math.random() * 10 + 5;
+                sparkle.style.width = `${size}px`;
+                sparkle.style.height = `${size}px`;
+
+                document.body.appendChild(sparkle);
+
+                setTimeout(() => sparkle.remove(), 600); 
+            });
+        }
+
+    </script>
+</body>
+</html>
